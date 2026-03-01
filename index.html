@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelZe.ai - Smart Travel Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Login / Auth Modal Overlay -->
+    <div id="login-modal" class="auth-modal-overlay">
+        <div class="auth-modal glass-panel slide-in-up">
+            <div class="auth-header">
+                <h2 class="font-heading fw-800 text-gradient">Welcome Back</h2>
+                <p class="text-muted text-sm">Sign in to plan your next adventure</p>
+            </div>
+
+            <form id="auth-form" class="auth-form">
+                <div class="input-group">
+                    <label for="auth-email"><i class="fa-regular fa-envelope"></i> Email Address</label>
+                    <input type="email" id="auth-email" placeholder="you@example.com" required autocomplete="email">
+                </div>
+                <div class="input-group mt-3">
+                    <label for="auth-password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <input type="password" id="auth-password" placeholder="••••••••" required
+                        autocomplete="current-password">
+                </div>
+
+                <div class="auth-actions mt-2"
+                    style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;">
+                    <label class="remember-me" style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                        <input type="checkbox" id="auth-remember"> Remember me
+                    </label>
+                    <a href="#" class="text-gradient">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-glow w-100 mt-4">
+                    Sign In <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                </button>
+            </form>
+
+            <div class="auth-divider mt-4 mb-4">
+                <span>or continue with</span>
+            </div>
+
+            <div class="social-login-grid" style="display: flex; gap: var(--spacing-md); justify-content: center;">
+                <button type="button" class="btn btn-outline glass-panel-hover" style="flex: 1;">
+                    <i class="fa-brands fa-google text-gradient"></i> Google
+                </button>
+                <button type="button" class="btn btn-outline glass-panel-hover" style="flex: 1;">
+                    <i class="fa-brands fa-apple"></i> Apple
+                </button>
+            </div>
+
+            <p class="text-center text-muted text-sm mt-4">
+                Don't have an account? <a href="#" id="btn-toggle-signup" class="text-gradient fw-600">Sign Up</a>
+            </p>
+        </div>
+    </div>
+
+    <div class="app-background">
+        <!-- Background Slideshow -->
+        <div class="bg-slideshow">
+            <div class="bg-slide active" style="background-image: url('bg1.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('bg2.jpg');"></div>
+            <div class="bg-slide" style="background-image: url('bg3.jpg');"></div>
+        </div>
+        <div class="bg-overlay"></div>
+        <!-- Light Theme Gradient Orbs -->
+        <div class="gradient-sphere sphere-1"></div>
+        <div class="gradient-sphere sphere-2"></div>
+        <div class="gradient-sphere sphere-3"></div>
+    </div>
+
+    <nav class="navbar glass-panel">
+        <div class="logo">
+            <i class="fa-solid fa-plane-departure text-gradient"></i>
+            <span class="text-gradient font-heading fw-800">TravelZe.ai</span>
+        </div>
+        <div class="nav-links">
+            <a href="#" class="active">Plan Trip</a>
+            <a href="#">My Itineraries</a>
+            <a href="#">About</a>
+            <div class="user-avatar">
+                <i class="fa-solid fa-user"></i>
+            </div>
+        </div>
+    </nav>
+
+    <main class="app-container" id="app-root">
+        <!-- Views will be dynamically injected here by app.js -->
+    </main>
+
+    <!-- Templates for different views -->
+
+    <!-- 1. Hero / Search View -->
+    <template id="view-search">
+        <div class="hero-section slide-in-up">
+            <h1 class="hero-title font-heading fw-800">
+                Let AI Plan Your <br>
+                <span class="text-gradient">Dream Journey</span>
+            </h1>
+            <p class="hero-subtitle">Optimize your budget across your trip with TravelZe instantly.</p>
+
+            <form id="search-form" class="search-form-wrapper">
+                <div class="search-row-container"
+                    style="display: flex; flex-direction: column; gap: var(--spacing-sm); width: 100%;">
+                    <!-- Row 1: Destinations -->
+                    <div class="search-box glass-panel glass-panel-hover">
+                        <div class="input-group">
+                            <label for="origin"><i class="fa-solid fa-location-dot"></i> Origin</label>
+                            <input type="text" id="origin" placeholder="e.g. New York" required autocomplete="off">
+                        </div>
+                        <div class="divider"></div>
+
+                        <!-- Dynamic Destinations Container -->
+                        <div id="destinations-container"
+                            style="display: flex; flex-direction: column; gap: var(--spacing-sm); flex: 1; width: 100%;">
+                            <div class="input-group dest-group"
+                                style="flex-direction: row; flex-wrap: wrap; gap: var(--spacing-xs); width: 100%;">
+                                <div
+                                    style="flex: 2; min-width: 150px; display: flex; flex-direction: column; gap: var(--spacing-xs);">
+                                    <label for="destination-0"><i class="fa-solid fa-map-location-dot"></i> Destination
+                                        1</label>
+                                    <input type="text" id="destination-0" class="dest-input" placeholder="e.g. Paris"
+                                        required autocomplete="off">
+                                </div>
+                                <div
+                                    style="flex: 1; min-width: 120px; display: flex; flex-direction: column; gap: var(--spacing-xs);">
+                                    <label for="start-date-0">Start</label>
+                                    <input type="date" id="start-date-0" class="dest-start" required>
+                                </div>
+                                <div
+                                    style="flex: 1; min-width: 120px; display: flex; flex-direction: column; gap: var(--spacing-xs);">
+                                    <label for="end-date-0">End</label>
+                                    <input type="date" id="end-date-0" class="dest-end" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="btn-add-search-dest" class="btn btn-outline btn-sm"
+                            style="border-radius: 50%; width: 40px; height: 40px; padding: 0; flex-shrink: 0;"
+                            title="Add another destination">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+
+                    <!-- Row 2: Details -->
+                    <div class="search-box glass-panel glass-panel-hover mb-4">
+                        <div class="input-group"
+                            style="flex-direction: row; align-items: center; justify-content: space-around;">
+                            <div class="input-group">
+                                <label for="travelers"><i class="fa-solid fa-users"></i> Travelers</label>
+                                <input type="number" id="travelers" placeholder="1" min="1" max="20" required>
+                            </div>
+                            <div class="divider"></div>
+                            <div class="input-group">
+                                <label for="budget"><i class="fa-solid fa-wallet"></i> Total Budget (₹)</label>
+                                <input type="number" id="budget" placeholder="50000" min="1000" required>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-glow btn-lg mt-2 mx-auto"
+                        style="min-width: 250px;">
+                        Generate Itinerary <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </button>
+            </form>
+        </div>
+
+        <!-- Key Features Section -->
+        <section class="features-section">
+            <h2 class="font-heading text-center mb-4">Why Book With TravelZe?</h2>
+            <div class="features-grid">
+
+                <!-- Feature: Flights -->
+                <div class="feature-card glass-panel glass-panel-hover slide-in-up">
+                    <div class="feature-video-wrapper">
+                        <!-- Use a solid color or a generic web video as placeholder so it's visible now -->
+                        <video autoplay loop muted playsinline class="feature-video" style="background-color: #e0e7ff;">
+                            <source src="flight.mp4" type="video/mp4">
+                        </video>
+                        <div class="feature-icon"><i class="fa-solid fa-plane-up"></i></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3 class="font-heading">Greatest Flight Deals</h3>
+                        <p class="text-muted text-sm">Our AI scans hundreds of airlines in seconds to lock in the
+                            absolute lowest fares for your dates.</p>
+                    </div>
+                </div>
+
+                <!-- Feature: Trains -->
+                <div class="feature-card glass-panel glass-panel-hover slide-in-up">
+                    <div class="feature-video-wrapper">
+                        <video autoplay loop muted playsinline class="feature-video" style="background-color: #d1fae5;">
+                            <source src="train.mp4" type="video/mp4">
+                        </video>
+                        <div class="feature-icon"><i class="fa-solid fa-train"></i></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3 class="font-heading">Scenic Rail Journeys</h3>
+                        <p class="text-muted text-sm">Discover high-speed and scenic train routes across continents,
+                            combined seamlessly into your itinerary.</p>
+                    </div>
+                </div>
+
+                <!-- Feature: Buses -->
+                <div class="feature-card glass-panel glass-panel-hover slide-in-up">
+                    <div class="feature-video-wrapper">
+                        <video autoplay loop muted playsinline class="feature-video" style="background-color: #fef3c7;">
+                            <source src="bus.mp4" type="video/mp4">
+                        </video>
+                        <div class="feature-icon"><i class="fa-solid fa-bus"></i></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3 class="font-heading">Budget Coach Travel</h3>
+                        <p class="text-muted text-sm">For the ultimate backpacker budget, we aggregate premium bus
+                            operators that don't compromise on comfort.</p>
+                    </div>
+                </div>
+
+                <!-- Feature: Local Transport -->
+                <div class="feature-card glass-panel glass-panel-hover slide-in-up">
+                    <div class="feature-video-wrapper">
+                        <video autoplay loop muted playsinline class="feature-video" style="background-color: #ffe4e6;">
+                            <source src="local.mp4" type="video/mp4">
+                        </video>
+                        <div class="feature-icon"><i class="fa-solid fa-taxi"></i></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3 class="font-heading">Master Local Transit</h3>
+                        <p class="text-muted text-sm">From subway passes to hourly chauffeur cabs and rental bikes, know
+                            exactly how to get around.</p>
+                    </div>
+                </div>
+
+                <!-- Feature: Hotels -->
+                <div class="feature-card glass-panel glass-panel-hover slide-in-up">
+                    <div class="feature-video-wrapper">
+                        <video autoplay loop muted playsinline class="feature-video" style="background-color: #f3e8ff;">
+                            <source src="hotel.mp4" type="video/mp4">
+                        </video>
+                        <div class="feature-icon"><i class="fa-solid fa-hotel"></i></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3 class="font-heading">Curated Stays</h3>
+                        <p class="text-muted text-sm">Whether it's a 5-star resort or a cozy hostel, we find the
+                            best-rated accommodations that fit your budget.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </template>
+
+    <!-- 2. AI Loading View -->
+    <template id="view-loading">
+        <div class="loading-view fade-in">
+            <div class="ai-orb">
+                <div class="orb-core"></div>
+                <div class="orb-ring ring-1"></div>
+                <div class="orb-ring ring-2"></div>
+                <div class="orb-ring ring-3"></div>
+            </div>
+            <h2 class="loading-title font-heading">AI is crafting your itinerary...</h2>
+            <div class="loading-steps">
+                <div class="step active" id="load-step-1"><i class="fa-solid fa-check"></i> Analyzing budget constraints
+                </div>
+                <div class="step" id="load-step-2"><i class="fa-solid fa-plane"></i> Scanning inter-city transit</div>
+                <div class="step" id="load-step-3"><i class="fa-solid fa-train-subway"></i> Evaluating local transport
+                </div>
+                <div class="step" id="load-step-4"><i class="fa-solid fa-bed"></i> Finding best hotel deals</div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 3. Itinerary Builder UI (Shell for Steps) -->
+    <template id="view-builder-shell">
+        <div class="builder-layout fade-in">
+            <aside class="sidebar glass-panel">
+                <h3 class="font-heading">Trip Summary</h3>
+                <div class="budget-tracker">
+                    <div class="budget-header">
+                        <span>Remaining Budget</span>
+                        <span class="budget-amount text-gradient fw-800" id="remaining-budget-display">₹0</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="budget-progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="trip-timeline" id="trip-timeline">
+                    <!-- Timeline items injected here -->
+                </div>
+                <div class="sidebar-footer">
+                    <button id="btn-checkout" class="btn btn-primary btn-full hidden">Proceed to Checkout</button>
+                </div>
+            </aside>
+
+            <div class="main-content">
+                <div class="step-header">
+                    <h2 class="font-heading step-title" id="current-step-title">Step Title</h2>
+                    <p class="step-desc" id="current-step-desc">Step Description</p>
+                </div>
+                <div class="options-grid" id="options-container">
+                    <!-- Options injected here based on current step -->
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Generic Option Card Template -->
+    <template id="card-option">
+        <div class="option-card glass-panel glass-panel-hover slide-in-up">
+            <div class="card-badge hidden">Cheapest</div>
+            <div class="card-header">
+                <div class="provider-info">
+                    <div class="provider-icon"><i class="fa-solid fa-question"></i></div>
+                    <div class="provider-name font-heading fw-600">Provider Name</div>
+                </div>
+                <div class="price text-gradient fw-800">$0</div>
+            </div>
+            <div class="card-body">
+                <div class="route-info">
+                    <div class="route-time">10:00 AM</div>
+                    <div class="route-line">
+                        <span class="dot"></span>
+                        <span class="line"></span>
+                        <span class="icon fa-solid fa-plane"></span>
+                        <span class="line"></span>
+                        <span class="dot"></span>
+                    </div>
+                    <div class="route-time">14:00 PM</div>
+                </div>
+                <div class="duration">4h 00m</div>
+                <p class="details text-muted mt-2 text-sm">Details here...</p>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-outline btn-select-option">Select</button>
+            </div>
+        </div>
+    </template>
+
+    <!-- Checkout View -->
+    <template id="view-checkout">
+        <div class="checkout-view fade-in">
+            <h1 class="font-heading text-center">Your Complete Itinerary</h1>
+            <p class="text-center text-muted mb-4">Review and book all segments in one click.</p>
+
+            <div class="checkout-grid">
+                <div class="checkout-summary glass-panel">
+                    <h2 class="font-heading mb-3">Itinerary Breakdown</h2>
+                    <div id="checkout-items-list" class="checkout-items">
+                        <!-- Items injected here -->
+                    </div>
+                    <div class="divider"></div>
+                    <div class="checkout-total d-flex justify-content-between align-items-center mt-3">
+                        <span class="fw-600">Total Upfront Price</span>
+                        <span class="text-gradient fw-800 text-xl" id="checkout-total-price">₹0</span>
+                    </div>
+                    <div class="checkout-total d-flex justify-content-between align-items-center mt-2">
+                        <span class="fw-500 text-warning">Estimated On-Trip Costs (Public Transport)</span>
+                        <span class="fw-600 text-warning" id="checkout-estimated-total">₹0</span>
+                    </div>
+                    <div class="checkout-total d-flex justify-content-between align-items-center mt-2">
+                        <span class="fw-500 text-muted">Initial Budget Remaining</span>
+                        <span class="fw-600 text-muted" id="checkout-initial-budget">₹0</span>
+                    </div>
+                </div>
+
+                <div class="payment-panel glass-panel">
+                    <h2 class="font-heading mb-3">Single Payment</h2>
+                    <p class="text-sm text-muted mb-3">Pay once, and our AI orchestrates booking across all platforms
+                        simultaneously.</p>
+
+                    <form id="payment-form">
+                        <div class="input-group">
+                            <label>Card Number</label>
+                            <input type="text" placeholder="0000 0000 0000 0000" class="input-styled" required>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <div class="input-group w-50">
+                                <label>Expiry</label>
+                                <input type="text" placeholder="MM/YY" class="input-styled" required>
+                            </div>
+                            <div class="input-group w-50">
+                                <label>CVC</label>
+                                <input type="text" placeholder="123" class="input-styled" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-glow btn-full mt-4">
+                            <i class="fa-solid fa-lock"></i> Pay & Book All
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script src="app.js?v=7"></script>
+</body>
+
+</html>
